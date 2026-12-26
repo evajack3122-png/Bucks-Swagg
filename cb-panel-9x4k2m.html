@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bucks Swagg — Control Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#edf7f2,#06140e);--card:light-dark(#fff,#0e2219);--ink:light-dark(#0a2418,#e8f7ef);--mute:light-dark(#526d60,#8fb3a1);
+--line:light-dark(#dcebe3,#1a3829);--green:#128a53;--green2:#095c36;--soft:light-dark(#e3f5ec,#133224);--gold:#f6b81a;--good:#13a36b;--bad:#d93a3a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:var(--bg)}
+@media(min-width:560px){body{background:light-dark(#d5ece0,#030a07)}.app{box-shadow:0 0 60px rgba(10,60,35,.18)}}
+header{background:linear-gradient(160deg,var(--green),var(--green2));color:#fff;padding:18px 18px 70px}
+header .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px}
+header h1{font-size:15px;font-weight:600;margin:14px 0 2px;opacity:.85}
+header .hello{font-size:24px;font-weight:800;line-height:1.1;margin:0}
+main{flex:1;padding:0 16px 40px;margin-top:-52px}
+.card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 6px 24px rgba(10,60,35,.07)}
+h2{font-size:18px;font-weight:800;margin:0 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;padding:0 16px;border-radius:14px;font-weight:700;background:var(--green);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.alt{background:var(--soft);color:var(--green)}
+.btn.good{background:var(--good);color:#fff}
+.btn.bad{background:var(--bad);color:#fff}
+.btn.full{width:100%}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.stat{background:var(--soft);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:18px}
+.stat span{font-size:13px;color:var(--mute)}
+label{display:block;font-size:14px;font-weight:700;margin:12px 0 6px}
+input{width:100%;min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+input:focus{border-color:var(--green);outline:none}
+.pill{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.pill.ok{background:rgba(19,163,107,.14);color:var(--good)}
+.pill.wait{background:rgba(246,184,26,.18);color:#a37500}
+.pill.bad{background:rgba(217,58,58,.14);color:var(--bad)}
+.tabs-mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--soft);padding:4px;border-radius:14px;margin-bottom:14px}
+.tabs-mini button{min-height:40px;border-radius:10px;font-weight:700;font-size:14px;color:var(--mute)}
+.tabs-mini button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(10,60,35,.08)}
+.item{border-top:1px solid var(--line);padding:14px 0}
+.item:first-of-type{border-top:0;padding-top:4px}
+.thumb{width:100%;max-height:220px;object-fit:contain;border-radius:12px;background:var(--bg);border:1px solid var(--line);margin-top:10px;cursor:pointer}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sheet{position:fixed;inset:0;background:rgba(4,20,12,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:8}
+.sheet.on{display:flex}
+.sheet .card{width:100%;max-width:480px;max-height:90vh;overflow-y:auto;margin:0}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="top">
+      <div class="logo"><svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#f6b81a"/><circle cx="15" cy="15" r="9.5" fill="none" stroke="#b07c00" stroke-width="2"/><path d="M17 8l-6 8h4l-2 6 6-8h-4z" fill="#8a6100"/></svg>Bucks Swagg</div>
+      <button class="btn alt" id="lockBtn" style="display:none;min-height:36px;padding:0 12px">Lock</button>
+    </div>
+    <h1>Management</h1>
+    <p class="hello">Control Panel</p>
+  </header>
+  <main id="view"></main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="sheet" id="sheet"><div class="card" id="sheetBody"></div></div>
+
+<script>
+{
+const DEPOSIT_FEE=1000;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ghs=p=>'GH₵ '+(p/100).toFixed(2);
+const nice=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+
+let pass=sessionStorage.getItem('bs_admin_pass')||'';
+let DB={config:{momoNumber:'',momoName:'',momoNetwork:'MTN MoMo',depositAmount:DEPOSIT_FEE,adminPass:'admin123',telegramUrl:'',socialUrl:'',supportUrl:''},users:[],deposits:[],withdrawals:[]};
+let tab='deposits';
+let tt;
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2300)};
+const sheet=html=>{$('sheetBody').innerHTML=html;$('sheet').classList.add('on')};
+const close=()=>$('sheet').classList.remove('on');
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('[data-close]'))close()});
+
+async function api(path,body){
+  const headers={'x-admin-pass':pass};
+  if(body)headers['Content-Type']='application/json';
+  const r=await fetch(path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined});
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.error||'Request failed');
+  return d;
+}
+
+async function syncAdmin(){
+  if(!pass){render();return}
+  try{
+    DB=await api('/api/admin/data');
+    render();
+  }catch(err){
+    pass='';sessionStorage.removeItem('bs_admin_pass');render();
+  }
+}
+setInterval(()=>{if(pass&&!document.hidden)syncAdmin()},5000);
+addEventListener('focus',syncAdmin);
+
+function render(){
+  $('lockBtn').style.display=pass?'inline-flex':'none';
+  if(!pass){
+    $('view').innerHTML=`
+      <form class="card" id="loginForm">
+        <h2>Panel Login</h2>
+        <p class="sub">Enter your passcode to manage MoMo payment details, deposits, socials, and withdrawals.</p>
+        <label for="apass">Passcode</label>
+        <input id="apass" type="password" placeholder="Enter passcode" required>
+        <div class="err" id="aerr"></div>
+        <button class="btn full" type="submit" style="margin-top:8px">Unlock</button>
+      </form>`;
+    return;
+  }
+
+  const pendingDeps=DB.deposits.filter(d=>d.status==='pending').length;
+  const pendingWds=DB.withdrawals.filter(w=>w.status==='Pending').length;
+
+  $('view').innerHTML=`
+    <div class="card">
+      <h2>Overview</h2>
+      <div class="stats">
+        <div class="stat"><b>${DB.users.length}</b><span>Users</span></div>
+        <div class="stat"><b>${pendingDeps}</b><span>Pending deposits</span></div>
+        <div class="stat"><b>${pendingWds}</b><span>Pending payouts</span></div>
+      </div>
+    </div>
+
+    <form class="card" id="cfgForm">
+      <h2>Site &amp; MoMo Payment Settings</h2>
+      <p class="sub">Changes saved here reflect immediately on every user's phone.</p>
+      <label for="cfgMomoNum">MoMo number</label>
+      <input id="cfgMomoNum" inputmode="tel" placeholder="e.g. 0240000000" value="${esc(DB.config.momoNumber||'')}">
+      <label for="cfgMomoName">MoMo account name</label>
+      <input id="cfgMomoName" placeholder="e.g. Bucks Swagg" value="${esc(DB.config.momoName||'')}">
+      <label for="cfgMomoNet">MoMo network</label>
+      <input id="cfgMomoNet" placeholder="e.g. MTN MoMo" value="${esc(DB.config.momoNetwork||'MTN MoMo')}">
+      <label for="cfgAmt">Activation deposit (GH₵)</label>
+      <input id="cfgAmt" inputmode="decimal" value="${((DB.config.depositAmount||DEPOSIT_FEE)/100).toFixed(2)}">
+      <label for="cfgTg">Telegram link</label>
+      <input id="cfgTg" type="url" placeholder="https://t.me/yourchannel" value="${esc(DB.config.telegramUrl||'')}">
+      <label for="cfgSoc">Follow us (Social) link</label>
+      <input id="cfgSoc" type="url" placeholder="https://instagram.com/yourpage" value="${esc(DB.config.socialUrl||'')}">
+      <label for="cfgSup">Support link</label>
+      <input id="cfgSup" type="url" placeholder="https://t.me/yoursupport" value="${esc(DB.config.supportUrl||'')}">
+      <label for="cfgPass">Control panel passcode</label>
+      <input id="cfgPass" type="text" value="${esc(DB.config.adminPass||'admin123')}">
+      <button class="btn full" type="submit" style="margin-top:14px">Save settings</button>
+    </form>
+
+    <div class="card">
+      <div class="tabs-mini">
+        <button type="button" class="${tab==='deposits'?'on':''}" data-tab="deposits">Deposits (${pendingDeps})</button>
+        <button type="button" class="${tab==='withdrawals'?'on':''}" data-tab="withdrawals">Withdrawals (${pendingWds})</button>
+        <button type="button" class="${tab==='users'?'on':''}" data-tab="users">Users (${DB.users.length})</button>
+      </div>
+      ${tab==='deposits'?renderDeposits():tab==='withdrawals'?renderWithdrawals():renderUsers()}
+    </div>`;
+}
+
+function renderDeposits(){
+  if(!DB.deposits.length)return '<p class="sub" style="margin:0">No deposit submissions yet.</p>';
+  return DB.deposits.map(d=>`
+    <div class="item">
+      <div class="row" style="justify-content:space-between">
+        <div><b>${esc(d.name)}</b><div class="sub" style="margin:0;font-size:13px">${esc(d.phone)} · ${ghs(d.amount)} · ${nice(d.k)}</div></div>
+        <span class="pill ${d.status==='approved'?'ok':d.status==='rejected'?'bad':'wait'}">${esc(d.status)}</span>
+      </div>
+      ${d.ref?`<p class="sub" style="margin:6px 0 0;font-size:13px">Ref: <b>${esc(d.ref)}</b></p>`:''}
+      ${d.screenshot?`<img class="thumb" src="${d.screenshot}" alt="Payment screenshot" data-preview="${d.id}">`:''}
+      ${d.status==='pending'?`
+        <div class="row" style="margin-top:10px">
+          <button class="btn good" style="flex:1" data-approve-dep="${d.id}">Approve &amp; Activate</button>
+          <button class="btn bad" style="flex:1" data-reject-dep="${d.id}">Reject</button>
+        </div>`:''}
+    </div>`).join('');
+}
+
+function renderWithdrawals(){
+  if(!DB.withdrawals.length)return '<p class="sub" style="margin:0">No withdrawal requests yet.</p>';
+  return DB.withdrawals.map(w=>`
+    <div class="item">
+      <div class="row" style="justify-content:space-between">
+        <div><b>${esc(w.userName||'User')}</b><div class="sub" style="margin:0;font-size:13px">${esc(w.net)} · ${esc(w.phone)} · ${ghs(w.p)} · ${nice(w.k)}</div></div>
+        <span class="pill ${w.status==='Confirmed'?'ok':w.status==='Rejected'?'bad':'wait'}">${esc(w.status||'Pending')}</span>
+      </div>
+      ${w.status==='Pending'?`
+        <div class="row" style="margin-top:10px">
+          <button class="btn good" style="flex:1" data-confirm-wd="${w.id}">Confirm Payout</button>
+          <button class="btn bad" style="flex:1" data-reject-wd="${w.id}">Reject &amp; Refund</button>
+        </div>`:''}
+    </div>`).join('');
+}
+
+function renderUsers(){
+  if(!DB.users.length)return '<p class="sub" style="margin:0">No registered users yet.</p>';
+  return DB.users.map(u=>`
+    <div class="item">
+      <div class="row" style="justify-content:space-between">
+        <div><b>${esc(u.name)}</b><div class="sub" style="margin:0;font-size:13px">${esc(u.phone)} · Code: ${esc(u.code)} · Bal: ${ghs(u.bal)}</div></div>
+        <span class="pill ${u.activated?'ok':'wait'}">${u.activated?'Active':'Unpaid'}</span>
+      </div>
+    </div>`).join('');
+}
+
+document.addEventListener('click',async e=>{
+  if(e.target.closest('#lockBtn')){pass='';sessionStorage.removeItem('bs_admin_pass');render();return}
+  const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;render();return}
+
+  const pv=e.target.closest('[data-preview]');
+  if(pv){
+    const d=DB.deposits.find(x=>x.id===pv.dataset.preview);
+    if(d?.screenshot)sheet(`<h2>Payment Screenshot</h2><p class="sub">${esc(d.name)} · ${ghs(d.amount)}</p><img src="${d.screenshot}" style="width:100%;border-radius:14px"><button class="btn alt full" data-close style="margin-top:12px">Close</button>`);
+    return;
+  }
+
+  try{
+    const ad=e.target.closest('[data-approve-dep]');
+    if(ad){await api('/api/admin/deposit/approve',{id:ad.dataset.approveDep});await syncAdmin();toast('Deposit approved & user activated');return}
+    const rd=e.target.closest('[data-reject-dep]');
+    if(rd){await api('/api/admin/deposit/reject',{id:rd.dataset.rejectDep});await syncAdmin();toast('Deposit rejected');return}
+    const cw=e.target.closest('[data-confirm-wd]');
+    if(cw){await api('/api/admin/withdraw/confirm',{id:cw.dataset.confirmWd});await syncAdmin();toast('Withdrawal confirmed');return}
+    const rw=e.target.closest('[data-reject-wd]');
+    if(rw){await api('/api/admin/withdraw/reject',{id:rw.dataset.rejectWd});await syncAdmin();toast('Withdrawal rejected & refunded');return}
+  }catch(err){toast(err.message)}
+});
+
+document.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(e.target.id==='loginForm'){
+    const p=$('apass').value;
+    try{
+      const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pass:p})});
+      const d=await r.json();
+      if(!r.ok)throw new Error(d.error||'Incorrect passcode');
+      pass=p;sessionStorage.setItem('bs_admin_pass',p);await syncAdmin();
+    }catch(err){$('aerr').textContent=err.message}
+  }
+  if(e.target.id==='cfgForm'){
+    try{
+      const newPass=$('cfgPass').value.trim();
+      await api('/api/admin/config',{
+        momoNumber:$('cfgMomoNum').value.trim(),
+        momoName:$('cfgMomoName').value.trim(),
+        momoNetwork:$('cfgMomoNet').value.trim()||'MTN MoMo',
+        depositAmount:parseFloat($('cfgAmt').value),
+        telegramUrl:$('cfgTg').value.trim(),
+        socialUrl:$('cfgSoc').value.trim(),
+        supportUrl:$('cfgSup').value.trim(),
+        adminPass:newPass
+      });
+      pass=newPass;sessionStorage.setItem('bs_admin_pass',newPass);
+      await syncAdmin();toast('Settings saved');
+    }catch(err){toast(err.message)}
+  }
+});
+
+syncAdmin();
+}
+</script>
+</body>
+</html>

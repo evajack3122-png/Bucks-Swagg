@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bucks Swagg</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#edf7f2,#06140e);--card:light-dark(#fff,#0e2219);--ink:light-dark(#0a2418,#e8f7ef);--mute:light-dark(#526d60,#8fb3a1);
+--line:light-dark(#dcebe3,#1a3829);--green:#128a53;--green2:#095c36;--soft:light-dark(#e3f5ec,#133224);--gold:#f6b81a;--good:#13a36b;--bad:#d93a3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.app{max-width:460px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:var(--bg);position:relative}
+@media(min-width:520px){body{background:light-dark(#d5ece0,#030a07)}.app{box-shadow:0 0 60px rgba(10,60,35,.18)}}
+header{background:linear-gradient(160deg,var(--green),var(--green2));color:#fff;padding:18px 18px 74px;position:relative;overflow:hidden}
+header .top{display:flex;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;flex:1}
+.bell{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.14);display:grid;place-items:center;color:#fff}
+header h1{font-size:15px;font-weight:600;margin:18px 0 2px;opacity:.85}
+header .hello{font-size:26px;font-weight:800;line-height:1.1;margin:0}
+.deco{position:absolute;right:-30px;top:40px;width:190px;opacity:.95;pointer-events:none}
+main{flex:1;padding:0 16px 110px;margin-top:-56px;position:relative}
+.card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 6px 24px rgba(10,60,35,.07)}
+.bal{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.bal small{color:var(--mute);font-weight:600;font-size:13px}
+.bal .amt{font-size:36px;font-weight:800;line-height:1.05;letter-spacing:-.5px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 18px;border-radius:14px;font-weight:700;background:var(--green);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.alt{background:var(--soft);color:var(--green)}
+:root[data-theme=dark] .btn.alt{color:#7ee2b0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.alt{color:#7ee2b0}}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.full{width:100%}
+.btn.good{background:var(--good);color:#fff}
+h2{font-size:18px;font-weight:800;margin:0 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.stat{background:var(--soft);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:18px}
+.stat span{font-size:13px;color:var(--mute)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:4px 0 14px}
+.day{border-radius:12px;background:var(--soft);text-align:center;padding:8px 2px;font-size:13px;color:var(--mute);font-weight:600}
+.day b{display:block;color:var(--ink);font-size:14px}
+.day.done{background:var(--green);color:#c7f4de}.day.done b{color:#fff}
+.day.next{outline:2px dashed var(--green);outline-offset:-2px}
+.task{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.task:first-of-type{border-top:0}
+.ico{width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--green);display:grid;place-items:center;flex:none}
+:root[data-theme=dark] .ico{color:#7ee2b0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ico{color:#7ee2b0}}
+.task .t{flex:1}
+.task .t b{display:block;font-size:15px}
+.task .t span{font-size:13px;color:var(--mute)}
+.pill{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.pill.ok{background:rgba(19,163,107,.14);color:var(--good)}
+.pill.wait{background:rgba(246,184,26,.18);color:#a37500}
+.pill.bad{background:rgba(217,58,58,.14);color:var(--bad)}
+.bar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--green);border-radius:9px;transition:width .3s}
+.code{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:8px 8px 8px 14px}
+.code b{flex:1;font-size:20px;letter-spacing:1px}
+.steps{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:12px;align-items:flex-start;font-size:15px}
+.steps li i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}
+label{display:block;font-size:14px;font-weight:700;margin:12px 0 6px}
+input,select{width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+input:focus,select:focus{border-color:var(--green);outline:none}
+.nets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.net{border:1.5px solid var(--line);border-radius:14px;min-height:56px;font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--card)}
+.net i{width:22px;height:6px;border-radius:4px}
+.net[aria-pressed=true]{border-color:var(--green);background:var(--soft)}
+.hist{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:15px}
+.hist:first-child{border-top:0}
+.hist span{color:var(--mute);font-size:13px;display:block}
+.plus{color:var(--good);font-weight:800}.minus{color:var(--ink);font-weight:800}
+.prof{display:flex;align-items:center;gap:14px}
+.av{width:60px;height:60px;border-radius:20px;background:var(--gold);color:#3b2a00;display:grid;place-items:center;font-weight:800;font-size:22px;flex:none}
+.menu button{width:100%;display:flex;align-items:center;gap:12px;min-height:52px;border-top:1px solid var(--line);text-align:left;font-weight:600}
+.menu button:first-child{border-top:0}
+.menu button span{flex:1}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:6px}
+.upload-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed var(--line);background:var(--soft);border-radius:16px;padding:16px;text-align:center;cursor:pointer;margin:0}
+.upload-box input{display:none}
+.thumb{width:100%;max-height:200px;object-fit:contain;border-radius:12px;background:var(--bg);border:1px solid var(--line);margin-top:10px}
+.ticker{background:var(--card);border-radius:16px;padding:10px 14px;margin-bottom:14px;box-shadow:0 6px 24px rgba(10,60,35,.07);display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;overflow:hidden}
+.ticker .dot{width:8px;height:8px;border-radius:50%;background:var(--good);flex:none;box-shadow:0 0 0 4px rgba(19,163,107,.18)}
+.ticker .msg{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .25s}
+.socials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.soc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 8px;border-radius:14px;background:var(--soft);color:var(--green);font-size:13px;font-weight:700;text-decoration:none;text-align:center}
+:root[data-theme=dark] .soc{color:#7ee2b0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .soc{color:#7ee2b0}}
+.tabs-mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:var(--soft);padding:4px;border-radius:14px;margin-bottom:14px}
+.tabs-mini button{min-height:40px;border-radius:10px;font-weight:700;font-size:14px;color:var(--mute)}
+.tabs-mini button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(10,60,35,.08)}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:460px;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 6px max(8px,env(safe-area-inset-bottom));z-index:5}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--mute);min-height:52px;justify-content:center;border-radius:14px}
+nav button[aria-current=page]{color:var(--green)}
+:root[data-theme=dark] nav button[aria-current=page]{color:#7ee2b0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) nav button[aria-current=page]{color:#7ee2b0}}
+.toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sheet{position:fixed;inset:0;background:rgba(4,20,12,.5);display:none;align-items:flex-end;justify-content:center;z-index:8}
+.sheet.on{display:flex}
+.sheet .card{width:100%;max-width:460px;max-height:90vh;overflow-y:auto;border-radius:24px 24px 0 0;margin:0;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <svg class="deco" viewBox="0 0 200 200" aria-hidden="true">
+      <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd966"/><stop offset="1" stop-color="#e0a000"/></linearGradient></defs>
+      <g opacity=".22" fill="#fff"><circle cx="150" cy="40" r="60"/></g>
+      <ellipse cx="110" cy="150" rx="46" ry="12" fill="#043d22" opacity=".45"/>
+      <g><ellipse cx="110" cy="140" rx="42" ry="14" fill="#c48a00"/><rect x="68" y="122" width="84" height="18" fill="#d99a00"/><ellipse cx="110" cy="122" rx="42" ry="14" fill="url(#g1)"/></g>
+      <g><ellipse cx="110" cy="112" rx="42" ry="14" fill="#c48a00"/><rect x="68" y="96" width="84" height="16" fill="#d99a00"/><ellipse cx="110" cy="96" rx="42" ry="14" fill="url(#g1)"/></g>
+      <g transform="rotate(-18 140 52)"><ellipse cx="140" cy="56" rx="30" ry="30" fill="#c48a00"/><ellipse cx="136" cy="52" rx="30" ry="30" fill="url(#g1)"/><ellipse cx="136" cy="52" rx="21" ry="21" fill="none" stroke="#b07c00" stroke-width="3"/><text x="136" y="60" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="22" fill="#8a6100">₵</text></g>
+    </svg>
+    <div class="top">
+      <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#f6b81a"/><circle cx="15" cy="15" r="9.5" fill="none" stroke="#b07c00" stroke-width="2"/><path d="M17 8l-6 8h4l-2 6 6-8h-4z" fill="#8a6100"/></svg>Bucks Swagg</div>
+      <button class="bell" id="bell" aria-label="Notifications"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></svg></button>
+    </div>
+    <h1 id="greet">Good day</h1>
+    <p class="hello" id="hname">Bucks Swagg</p>
+  </header>
+  <main id="view"></main>
+  <nav id="nav"></nav>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="sheet" id="sheet"><div class="card" id="sheetBody"></div></div>
+
+<script>
+{
+const I={
+home:'<path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',
+tasks:'<path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="3"/>',
+ref:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M17 7v6M14 10h6"/>',
+wallet:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2M6 6l9-3 1 3"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+play:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',
+quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01"/>',
+share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
+star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+copy:'<rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 8V5a2 2 0 00-2-2H5a2 2 0 00-2 2v9a2 2 0 002 2h3"/>',
+chev:'<path d="M9 6l6 6-6 6"/>',
+shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+help:'<circle cx="12" cy="12" r="9"/><path d="M12 16v.01M12 13c0-2 2.5-2 2.5-4a2.5 2.5 0 00-5 0"/>',
+out:'<path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 16l-4-4 4-4M6 12h10"/>',
+phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+upload:'<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+ext:'<path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/>',
+send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>'
+};
+const svg=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ghs=p=>'GH₵ '+(p/100).toFixed(2);
+const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>key(new Date());
+const dayOff=n=>{const d=new Date();d.setDate(d.getDate()+n);return key(d)};
+const nice=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+const normPhone=p=>String(p||'').replace(/\D/g,'');
+
+const NETS=[{id:'mtn',n:'MTN MoMo',c:'#ffcc00'},{id:'tel',n:'Telecel Cash',c:'#e30613'},{id:'at',n:'AirtelTigo',c:'#0057b8'}];
+const TASKS=[
+ {id:'video',i:'play',t:'Watch a sponsor video',d:'30 seconds',p:5},
+ {id:'quiz',i:'quiz',t:'Answer the daily quiz',d:'3 quick questions',p:5},
+ {id:'share',i:'share',t:'Share your invite link',d:'WhatsApp or SMS',p:5},
+ {id:'rate',i:'star',t:'Rate a partner app',d:'Leave an honest rating',p:5}];
+const MIN_WD=500, REF_BONUS=500, DEPOSIT_FEE=1000;
+const reward=n=>5+2*(n-1);
+
+const UID_KEY='bs_uid_v1';
+let state={
+  user:null,
+  deposit:null,
+  config:{momoNumber:'',momoName:'',momoNetwork:'MTN MoMo',depositAmount:DEPOSIT_FEE,telegramUrl:'https://t.me/',socialUrl:'https://instagram.com/',supportUrl:'https://t.me/'},
+  tickers:[]
+};
+let authMode='register';
+let pendingScreenshot='';
+let tab=location.hash.slice(1)||'home';
+const TABS=[['home','Home','home'],['tasks','Tasks','tasks'],['referral','Referral','ref'],['wallet','Wallet','wallet'],['profile','Profile','user']];
+if(!TABS.some(t=>t[0]===tab))tab='home';
+
+const $=id=>document.getElementById(id);
+let tt;
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)};
+
+async function api(path,body){
+  const opts=body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{};
+  const r=await fetch(path,opts);
+  const data=await r.json();
+  if(!r.ok)throw new Error(data.error||'Request failed');
+  return data;
+}
+
+async function syncServer(){
+  try{
+    const uid=localStorage.getItem(UID_KEY)||'';
+    const d=await api(uid?`/api/me?id=${encodeURIComponent(uid)}`:'/api/public');
+    state.config=d.config||state.config;
+    state.tickers=d.tickers||[];
+    if(uid){
+      state.user=d.user||null;
+      state.deposit=d.deposit||null;
+      if(!state.user)localStorage.removeItem(UID_KEY);
+    }else{
+      state.user=null;state.deposit=null;
+    }
+    render();
+  }catch(e){}
+}
+setInterval(()=>{if(!document.hidden)syncServer()},5000);
+addEventListener('focus',syncServer);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncServer()});
+
+const me=()=>state.user;
+const myDeposit=()=>state.deposit;
+const isActivated=()=>{const u=me();return !!(u&&u.activated)};
+const liveStreak=()=>{const u=me();if(!u)return 0;return (u.last===today()||u.last===dayOff(-1))?u.streak:0};
+const checked=()=>{const u=me();return !!(u&&u.last===today())};
+const doneToday=()=>{const u=me();return (u&&u.tasks&&u.tasks[today()])||[]};
+const earned=()=>{const u=me();if(!u)return 0;return u.hist.filter(h=>h.p>0).reduce((a,h)=>a+h.p,0)};
+
+const BASE_TICKERS=[
+  '024*****67 withdrew GH₵ 200.00 · 3 mins ago',
+  '055*****12 withdrew GH₵ 17.62 · 18 mins ago',
+  '020*****89 withdrew GH₵ 100.00 · 2 hrs ago',
+  '027*****34 withdrew GH₵ 19.00 · 5 hrs ago',
+  '054*****01 withdrew GH₵ 16.00 · 1 hr ago',
+  '059*****78 withdrew GH₵ 18.00 · 3 hrs ago',
+  '024*****45 withdrew GH₵ 5.00 · 42 mins ago'
+];
+let tickerIdx=0;
+function getTickers(){return [...(state.tickers||[]),...BASE_TICKERS]}
+setInterval(()=>{
+  const el=$('tickerMsg');
+  if(!el)return;
+  const list=getTickers();
+  tickerIdx=(tickerIdx+1)%list.length;
+  el.style.opacity='0';
+  setTimeout(()=>{if($('tickerMsg')){$('tickerMsg').textContent=list[tickerIdx];$('tickerMsg').style.opacity='1'}},220);
+},3500);
+
+function socialsCard(){
+  const c=state.config;
+  return `<div class="card">
+    <h2>Follow us &amp; Support</h2>
+    <p class="sub" style="margin-bottom:4px">Join our community for updates, payout proofs, and fast support.</p>
+    <div class="socials">
+      <a class="soc" href="${esc(c.telegramUrl||'https://t.me/')}" target="_blank" rel="noopener noreferrer">${svg('send',20)}Telegram</a>
+      <a class="soc" href="${esc(c.socialUrl||'https://instagram.com/')}" target="_blank" rel="noopener noreferrer">${svg('globe',20)}Follow us</a>
+      <a class="soc" href="${esc(c.supportUrl||'https://t.me/')}" target="_blank" rel="noopener noreferrer">${svg('help',20)}Support</a>
+    </div>
+  </div>`;
+}
+
+function depositCard(){
+  const u=me();
+  if(!u||u.activated)return '';
+  const dep=myDeposit();
+  const amt=state.config.depositAmount||DEPOSIT_FEE;
+  const momoNum=(state.config.momoNumber||'').trim();
+  const momoName=(state.config.momoName||'').trim();
+  const momoNet=(state.config.momoNetwork||'MTN MoMo').trim();
+
+  if(dep&&dep.status==='pending'){
+    return `<div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2>Deposit under verification</h2>
+        <span class="pill wait">Pending</span>
+      </div>
+      <p class="sub" style="margin-top:6px">Your ${ghs(dep.amount)} payment screenshot has been submitted. Once the admin approves your deposit, your account will be activated to start earning and sharing your referral link.</p>
+      ${dep.screenshot?`<img class="thumb" src="${dep.screenshot}" alt="Uploaded payment screenshot">`:''}
+    </div>`;
+  }
+
+  return `<div class="card" id="depositBox">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <h2>Activate account to start earning</h2>
+      <span class="pill ${dep?.status==='rejected'?'bad':'wait'}">${dep?.status==='rejected'?'Rejected':'Required'}</span>
+    </div>
+    <p class="sub" style="margin-top:6px">
+      ${dep?.status==='rejected'
+        ? `Your previous payment screenshot was not approved. Please send <b>${ghs(amt)}</b> to the MoMo number below using <b>${esc(u.name)}</b> as your reference and upload a clear screenshot.`
+        : `Send <b>${ghs(amt)}</b> to the MoMo number below. Use <b>${esc(u.name)}</b> as your reference, then upload your payment screenshot.`}
+    </p>
+    ${momoNum
+      ? `<div class="stat" style="margin-bottom:10px">
+          <span>${esc(momoNet)}${momoName?' · '+esc(momoName):''}</span>
+          <div class="code" style="margin-top:6px;padding:6px 6px 6px 12px">
+            <b style="font-size:18px">${esc(momoNum)}</b>
+            <button class="btn" type="button" data-copy-momo="${esc(momoNum)}" style="min-height:38px;padding:0 14px">${svg('copy',16)}Copy</button>
+          </div>
+          <span style="display:block;margin-top:8px">Reference: <b style="display:inline;font-size:13px;color:var(--ink)">${esc(u.name)}</b></span>
+        </div>`
+      : `<div class="stat" style="margin-bottom:10px"><span>MoMo payment number is not configured yet. Please check back shortly.</span></div>`}
+    <form id="depForm" style="margin-top:14px">
+      <label for="depRef">Payment reference (use your name)</label>
+      <input id="depRef" placeholder="${esc(u.name)}" value="${esc(dep?.ref||u.name)}" required>
+      <label>Upload payment screenshot</label>
+      <label class="upload-box" for="depFile">
+        ${svg('upload',24)}
+        <b>${pendingScreenshot?'Screenshot selected — tap to change':'Tap to upload payment screenshot'}</b>
+        <span class="sub" style="margin:0;font-size:13px">PNG or JPG image</span>
+        <input id="depFile" type="file" accept="image/*">
+      </label>
+      ${pendingScreenshot?`<img class="thumb" src="${pendingScreenshot}" alt="Screenshot preview">`:''}
+      <div class="err" id="depErr"></div>
+      <button class="btn good full" type="submit" style="margin-top:8px">Submit screenshot</button>
+    </form>
+  </div>`;
+}
+
+function streakCard(){
+  const u=me(), s=liveStreak(), c=checked(), active=isActivated();
+  const start=c?Math.floor((s-1)/7)*7+1:Math.floor(s/7)*7+1;
+  const cells=[...Array(7)].map((_,i)=>{const n=start+i;const done=n<=s;const next=!c&&n===s+1;
+    return `<div class="day ${done?'done':''} ${next?'next':''}">Day ${n}<b>${reward(n)}p</b></div>`}).join('');
+  const lost=u.streak>0&&s===0;
+  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><h2>Daily check-in</h2>
+  <p class="sub" style="margin:0 0 10px">${lost?'Your streak was reset. Start again today.':`Streak: <b>${s} day${s===1?'':'s'}</b>. Each day pays 2p more.`}</p></div>
+  ${active?'':'<span class="pill wait">Locked</span>'}</div>
+  <div class="days">${cells}</div>
+  <button class="btn full" id="checkin" ${c||!active?'disabled':''}>${!active?'Activate account to check in':c?`Checked in today. Come back tomorrow for ${reward(s+1)}p`:`Check in and earn ${reward(s+1)} pesewas`}</button>
+  <p class="sub" style="margin:10px 0 0;font-size:13px">Miss a day and your streak goes back to 0.</p></div>`;
+}
+
+function taskList(full){
+  const d=doneToday(), active=isActivated();
+  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2>Daily tasks</h2>${active?'':'<span class="pill wait">Locked</span>'}</div>
+  <p class="sub">Earn up to ${ghs(TASKS.reduce((a,t)=>a+t.p,0))} a day. Tasks reset at midnight.</p>
+  <div class="bar"><i style="width:${d.length/TASKS.length*100}%"></i></div><p class="sub" style="font-size:13px">${d.length} of ${TASKS.length} done today</p>
+  ${TASKS.filter((t,i)=>full||i<2).map(t=>{const ok=d.includes(t.id);return `<div class="task"><div class="ico">${svg(t.i)}</div><div class="t"><b>${t.t}</b><span>${t.d} · +${t.p}p</span></div>
+   ${ok?'<span class="pill ok">Done</span>':`<button class="btn alt" data-task="${t.id}" ${active?'':'disabled'}>${active?'Start':'Locked'}</button>`}</div>`}).join('')}
+  ${full?'':'<button class="btn alt full" data-go="tasks" style="margin-top:12px">See all tasks</button>'}</div>`;
+}
+
+const V={
+home(){const u=me(),list=getTickers();return `<div class="ticker"><span class="dot"></span><span class="msg" id="tickerMsg">${esc(list[tickerIdx%list.length])}</span></div>${depositCard()}
+  <div class="card"><div class="bal"><div><small>Available balance</small><div class="amt">${ghs(u.bal)}</div></div>
+  <div class="row"><button class="btn" data-go="wallet">Withdraw</button></div></div>
+  <div class="stats"><div class="stat"><b>${liveStreak()}</b><span>Day streak</span></div><div class="stat"><b>${u.refs.filter(r=>r.s==='paid').length}</b><span>Referrals</span></div><div class="stat"><b>${ghs(earned()).replace('GH₵ ','₵')}</b><span>Total earned</span></div></div></div>
+  ${streakCard()}${taskList(false)}
+  <div class="card"><h2>Recent activity</h2>${u.hist.length?u.hist.slice(0,5).map(h=>`<div class="hist"><div>${esc(h.t)}<span>${nice(h.k)}</span></div><div class="${h.p>0?'plus':'minus'}">${h.p>0?'+':'−'}${ghs(Math.abs(h.p))}</div></div>`).join(''):'<p class="sub" style="margin:0">No activity yet.</p>'}</div>
+  ${u.wds.length?`<div class="card"><h2>Withdrawals</h2>${u.wds.slice(0,4).map(w=>`<div class="hist"><div>${esc(w.net)} · ${esc(w.phone)}<span>${nice(w.k)} · −${ghs(w.p)}</span></div><span class="pill ${w.status==='Confirmed'?'ok':w.status==='Rejected'?'bad':'wait'}">${esc(w.status||'Pending')}</span></div>`).join('')}</div>`:''}
+  ${socialsCard()}`},
+tasks(){return depositCard()+streakCard()+taskList(true)+`<div class="card"><h2>How rewards work</h2><ul class="steps">
+  <li><i>1</i>Check in once a day. Day 1 pays 5 pesewas, and each day after pays 2 pesewas more.</li>
+  <li><i>2</i>Missing a day resets your streak to 0, and you start again from 5 pesewas.</li>
+  <li><i>3</i>Each daily task pays 5 pesewas, up to GH₵ 0.20 a day.</li></ul></div>`},
+referral(){const u=me(), active=isActivated(), link=location.origin+location.pathname+'?ref='+u.code;return `${depositCard()}
+  <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2>Invite friends</h2>${active?'':'<span class="pill wait">Locked</span>'}</div>
+  <p class="sub">Earn <b>${ghs(REF_BONUS)}</b> from every friend who registers with your link or code and gets their GH₵ 10.00 deposit approved.</p>
+  <label>Your invite code</label><div class="code"><b>${active?esc(u.code):'•••••••'}</b><button class="btn" id="copy" ${active?'':'disabled'}>${svg('copy',18)}Copy link</button></div>
+  ${active?`<p class="sub" style="margin:8px 0 0;font-size:13px;word-break:break-all">${esc(link)}</p>`:'<p class="sub" style="margin:8px 0 0;font-size:13px">Activate your account first to unlock your referral link.</p>'}</div>
+  <div class="card"><div class="stats" style="margin:0"><div class="stat"><b>${u.refs.length}</b><span>Invited</span></div><div class="stat"><b>${u.refs.filter(r=>r.s==='paid').length}</b><span>Qualified</span></div><div class="stat"><b>${ghs(u.refs.filter(r=>r.s==='paid').length*REF_BONUS).replace('GH₵ ','₵')}</b><span>Earned</span></div></div></div>
+  <div class="card"><h2>Your referrals</h2>${u.refs.length?u.refs.map(r=>`<div class="task"><div class="av" style="width:44px;height:44px;border-radius:14px;font-size:16px">${esc(r.n[0])}</div><div class="t"><b>${esc(r.n)}</b><span>Joined ${nice(r.k)}</span></div>
+   <span class="pill ${r.s==='paid'?'ok':'wait'}">${r.s==='paid'?'+'+ghs(REF_BONUS):'Pending deposit'}</span></div>`).join(''):'<p class="sub" style="margin:0">No referrals yet.</p>'}</div>
+  <div class="card"><h2>How it works</h2><ul class="steps"><li><i>1</i>Share your referral link or code.</li><li><i>2</i>Your friend registers and deposits GH₵ 10.00.</li><li><i>3</i>Once their deposit is approved, ${ghs(REF_BONUS)} is added to your balance.</li></ul></div>`},
+wallet(){const u=me(),n=NETS.find(x=>x.id===u.net)||NETS[0];return `<div class="card"><div class="bal"><div><small>Available balance</small><div class="amt">${ghs(u.bal)}</div></div><span class="pill">Min. withdrawal ${ghs(MIN_WD)}</span></div>
+  <div class="bar"><i style="width:${Math.min(100,u.bal/MIN_WD*100)}%"></i></div><p class="sub" style="font-size:13px;margin:0">${u.bal>=MIN_WD?'You can withdraw now.':`${ghs(MIN_WD-u.bal)} more to reach the minimum.`}</p></div>
+  <form class="card" id="wd"><h2>Withdraw to mobile money</h2><p class="sub">Enter your MoMo number and network. Confirmed by admin.</p>
+  <label>Network</label><div class="nets">${NETS.map(x=>`<button type="button" class="net" data-net="${x.id}" aria-pressed="${x.id===n.id}"><i style="background:${x.c}"></i>${x.n}</button>`).join('')}</div>
+  <label for="wphone">MoMo number</label><input id="wphone" inputmode="tel" value="${esc(u.phone)}" autocomplete="tel">
+  <label for="wamt">Amount (GH₵)</label><input id="wamt" inputmode="decimal" placeholder="5.00">
+  <div class="err" id="werr"></div>
+  <button class="btn full" type="submit">Request withdrawal</button></form>
+  <div class="card"><h2>Transactions</h2>${u.wds.length?u.wds.map(w=>`<div class="hist"><div>${esc(w.net)} · ${esc(w.phone)}<span>${nice(w.k)} · −${ghs(w.p)}</span></div><span class="pill ${w.status==='Confirmed'?'ok':w.status==='Rejected'?'bad':'wait'}">${esc(w.status||'Pending')}</span></div>`).join(''):'<p class="sub" style="margin:0">No withdrawals yet.</p>'}</div>`},
+profile(){const u=me(),n=NETS.find(x=>x.id===u.net)||NETS[0];return `<div class="card prof"><div class="av">${esc(u.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase())}</div><div><h2 style="margin:0">${esc(u.name)}</h2><p class="sub" style="margin:0 0 6px">${esc(u.phone)} · ${n.n}</p><span class="pill ${u.activated?'ok':'wait'}">${u.activated?'Activated':'Not activated'}</span></div></div>
+  <div class="card"><div class="stats" style="margin:0"><div class="stat"><b>${liveStreak()}</b><span>Streak</span></div><div class="stat"><b>${u.hist.length}</b><span>Rewards</span></div><div class="stat"><b>${esc(u.code)}</b><span>Code</span></div></div></div>
+  <div class="card menu">
+   <button data-act="edit">${svg('user')}<span>Edit profile</span>${svg('chev',18)}</button>
+   <button data-act="momo">${svg('phone')}<span>MoMo account</span>${svg('chev',18)}</button>
+   <button data-go="wallet">${svg('cal')}<span>Transaction history</span>${svg('chev',18)}</button>
+   <button data-act="safe">${svg('shield')}<span>Security</span>${svg('chev',18)}</button>
+   <button data-act="help">${svg('help')}<span>Help and support</span>${svg('chev',18)}</button>
+   <button data-act="logout" style="color:var(--bad)">${svg('out')}<span>Log out</span></button></div>
+   ${socialsCard()}`}
+};
+
+function renderAuth(){
+  const urlRef=new URLSearchParams(location.search).get('ref')||'';
+  $('greet').textContent=authMode==='register'?'Create account':'Welcome back';
+  $('hname').textContent='Bucks Swagg';
+  $('nav').style.display='none';
+  $('view').innerHTML=`
+  <div class="card">
+    <div class="tabs-mini">
+      <button type="button" class="${authMode==='register'?'on':''}" data-authmode="register">Register</button>
+      <button type="button" class="${authMode==='login'?'on':''}" data-authmode="login">Log in</button>
+    </div>
+    ${authMode==='register'?`
+      <h2>Register</h2>
+      <p class="sub">Create your account. After registration, activate your account with GH₵ 10.00 to start earning.</p>
+      <form id="regForm">
+        <label for="rname">Full name</label>
+        <input id="rname" placeholder="e.g. Kwame Mensah" required>
+        <label for="rphone">MoMo number</label>
+        <input id="rphone" inputmode="tel" placeholder="0240000000" required>
+        <label for="rnet">Network</label>
+        <select id="rnet">${NETS.map(x=>`<option value="${x.id}">${x.n}</option>`).join('')}</select>
+        <label for="rpin">Password</label>
+        <input id="rpin" type="password" placeholder="Create a password" autocomplete="new-password" required>
+        <label for="rref">Referral code (optional)</label>
+        <input id="rref" value="${esc(urlRef)}" placeholder="e.g. KWAM123">
+        <div class="err" id="aerr"></div>
+        <button class="btn full" type="submit">Register</button>
+      </form>
+    `:`
+      <h2>Log in</h2>
+      <p class="sub">Enter your registered phone number and password.</p>
+      <form id="loginForm">
+        <label for="lphone">Phone number</label>
+        <input id="lphone" inputmode="tel" placeholder="0240000000" required>
+        <label for="lpin">Password</label>
+        <input id="lpin" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+        <div class="err" id="aerr"></div>
+        <button class="btn full" type="submit">Log in</button>
+        <button class="btn alt full" type="button" id="forgotBtn" style="margin-top:10px">Forgot password?</button>
+      </form>
+    `}
+  </div>`;
+}
+
+function render(){
+  const u=me();
+  if(!u){renderAuth();return}
+  $('nav').style.display='grid';
+  const h=new Date().getHours();
+  $('greet').textContent=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  $('hname').textContent=u.name.split(' ')[0];
+  $('view').innerHTML=V[tab]();
+  $('nav').innerHTML=TABS.map(([id,l,i])=>`<button data-go="${id}" ${id===tab?'aria-current="page"':''}>${svg(i)}${l}</button>`).join('');
+}
+const go=t=>{tab=t;if(location.hash.slice(1)!==t)location.hash=t;render();scrollTo(0,0)};
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(V[t]&&t!==tab){tab=t;render()}});
+
+function sheet(html){$('sheetBody').innerHTML=html;$('sheet').classList.add('on')}
+const close=()=>$('sheet').classList.remove('on');
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('[data-close]'))close()});
+
+function runTask(id){
+  if(!isActivated()){toast('Activate your account first to start earning');return}
+  const u=me(),t=TASKS.find(x=>x.id===id);
+  sheet(`<h2>${t.t}</h2><p class="sub">Stay on this screen until the timer finishes.</p><div class="bar"><i id="tp" style="width:0"></i></div><p class="sub" id="tl">Working…</p><button class="btn alt full" data-close>Cancel</button>`);
+  let n=0;const iv=setInterval(async ()=>{
+    if(!$('sheet').classList.contains('on')){clearInterval(iv);return}
+    n+=10;$('tp').style.width=n+'%';
+    if(n>=100){
+      clearInterval(iv);
+      try{
+        const d=await api('/api/user/task',{userId:u.id,taskId:id,taskTitle:t.t});
+        state.user=d.user;close();render();toast(`+${t.p} pesewas added`);
+      }catch(err){close();toast(err.message)}
+    }
+  },300);
+}
+
+function compressImage(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      const img=new Image();
+      img.onload=()=>{
+        const maxW=800;
+        const scale=img.width>maxW?maxW/img.width:1;
+        const c=document.createElement('canvas');
+        c.width=Math.round(img.width*scale);
+        c.height=Math.round(img.height*scale);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        resolve(c.toDataURL('image/jpeg',0.75));
+      };
+      img.onerror=reject;
+      img.src=ev.target.result;
+    };
+    reader.onerror=reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+document.addEventListener('change',async e=>{
+  if(e.target.id==='depFile'){
+    const file=e.target.files?.[0];
+    if(!file)return;
+    try{
+      pendingScreenshot=await compressImage(file);
+      render();
+      toast('Screenshot ready to submit');
+    }catch(err){
+      toast('Could not read image file');
+    }
+  }
+});
+
+document.addEventListener('click',async e=>{
+  const am=e.target.closest('[data-authmode]');if(am){authMode=am.dataset.authmode;render();return}
+  if(e.target.closest('#forgotBtn')){
+    sheet(`<form id="forgotForm">
+      <h2>Reset password</h2>
+      <p class="sub">Enter your registered MoMo number and full name to set a new password.</p>
+      <label for="fphone">MoMo number</label>
+      <input id="fphone" inputmode="tel" placeholder="0240000000" required>
+      <label for="fname">Full name</label>
+      <input id="fname" placeholder="Your registered name" required>
+      <label for="fpass">New password</label>
+      <input id="fpass" type="password" placeholder="At least 6 characters" required>
+      <div class="err" id="ferr"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" type="submit" style="flex:1">Reset password</button>
+        <button class="btn alt" type="button" data-close style="flex:1">Cancel</button>
+      </div>
+    </form>`);
+    return;
+  }
+  const cm=e.target.closest('[data-copy-momo]');if(cm){try{await navigator.clipboard.writeText(cm.dataset.copyMomo)}catch{}toast('MoMo number copied');return}
+  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+  const tk=e.target.closest('[data-task]');if(tk){runTask(tk.dataset.task);return}
+  const nt=e.target.closest('[data-net]');
+  if(nt){
+    const u=me();
+    if(u){
+      document.querySelectorAll('.net').forEach(b=>b.setAttribute('aria-pressed',b===nt));
+      try{const d=await api('/api/user/profile',{userId:u.id,net:nt.dataset.net});state.user=d.user}catch(err){}
+    }
+    return;
+  }
+  if(e.target.closest('#checkin')){
+    if(!isActivated()){toast('Activate your account first to start earning');return}
+    if(checked())return;
+    const u=me();
+    try{
+      const d=await api('/api/user/checkin',{userId:u.id});
+      state.user=d.user;render();toast(`+${d.added} pesewas. Day ${state.user.streak} streak`);
+    }catch(err){toast(err.message)}
+    return;
+  }
+  if(e.target.closest('#copy')){
+    const u=me();if(!u||!u.activated)return;
+    const l=location.origin+location.pathname+'?ref='+u.code;
+    (navigator.clipboard?.writeText(l)||Promise.reject()).then(()=>toast('Invite link copied'),()=>toast(u.code));return}
+  if(e.target.closest('#bell')){
+    const u=me();if(!u){toast('Log in to view notifications');return}
+    sheet(`<h2>Notifications</h2>
+      ${!u.activated?'<div class="hist"><div>Activate your account with GH₵ 10.00 to start earning<span>Account status</span></div></div>':''}
+      ${u.activated&&!checked()?'<div class="hist"><div>Your daily check-in is waiting<span>Today</span></div></div>':''}
+      <button class="btn alt full" data-close style="margin-top:12px">Close</button>`);return}
+  const a=e.target.closest('[data-act]');if(!a)return;
+  const act=a.dataset.act,u=me();if(!u)return;
+  if(act==='edit'||act==='momo')sheet(`<form id="pf"><h2>${act==='edit'?'Edit profile':'MoMo account'}</h2>
+    <label for="pname">Full name</label><input id="pname" value="${esc(u.name)}">
+    <label for="pphone">MoMo number</label><input id="pphone" inputmode="tel" value="${esc(u.phone)}">
+    <label for="pnet">Network</label><select id="pnet">${NETS.map(x=>`<option value="${x.id}" ${x.id===u.net?'selected':''}>${x.n}</option>`).join('')}</select>
+    <div class="row" style="margin-top:16px"><button class="btn" type="submit" style="flex:1">Save</button><button class="btn alt" type="button" data-close style="flex:1">Cancel</button></div></form>`);
+  if(act==='safe')sheet(`<h2>Security</h2><p class="sub">Bucks Swagg will never ask for your MoMo PIN. Withdrawals only go to the number on your profile.</p><button class="btn alt full" data-close>Close</button>`);
+  if(act==='help')sheet(`<h2>Help and support</h2><p class="sub">Activate your account by sending GH₵ 10.00 to the MoMo number shown on your home screen using your name as reference, then upload your screenshot. Once approved, you can earn daily and earn GH₵ 5.00 per referral. Withdrawals are confirmed by admin.</p><button class="btn alt full" data-close>Close</button>`);
+  if(act==='logout'){localStorage.removeItem(UID_KEY);state.user=null;state.deposit=null;pendingScreenshot='';render();toast('Logged out')}
+});
+
+document.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(e.target.id==='regForm'){
+    const er=$('aerr');er.textContent='';
+    try{
+      const d=await api('/api/register',{
+        name:$('rname').value.trim(),
+        phone:$('rphone').value.trim(),
+        net:$('rnet').value,
+        password:$('rpin').value.trim(),
+        refCode:$('rref').value.trim()
+      });
+      localStorage.setItem(UID_KEY,d.user.id);
+      state.user=d.user;state.deposit=d.deposit;state.config=d.config;state.tickers=d.tickers||[];
+      pendingScreenshot='';render();toast('Registered! Pay GH₵ 10.00 to activate your account.');
+    }catch(err){er.textContent=err.message}
+  }
+  if(e.target.id==='loginForm'){
+    const er=$('aerr');er.textContent='';
+    try{
+      const d=await api('/api/login',{phone:$('lphone').value,password:$('lpin').value.trim()});
+      localStorage.setItem(UID_KEY,d.user.id);
+      state.user=d.user;state.deposit=d.deposit;state.config=d.config;state.tickers=d.tickers||[];
+      pendingScreenshot='';render();toast('Welcome back, '+d.user.name.split(' ')[0]);
+    }catch(err){er.textContent=err.message}
+  }
+  if(e.target.id==='forgotForm'){
+    const er=$('ferr');er.textContent='';
+    try{
+      await api('/api/forgot',{phone:$('fphone').value,name:$('fname').value.trim(),password:$('fpass').value.trim()});
+      close();toast('Password updated! You can log in now.');
+    }catch(err){er.textContent=err.message}
+  }
+  if(e.target.id==='depForm'){
+    const u=me();if(!u)return;
+    const er=$('depErr');er.textContent='';
+    try{
+      const d=await api('/api/user/deposit',{userId:u.id,ref:$('depRef').value.trim(),screenshot:pendingScreenshot});
+      state.deposit=d.deposit;pendingScreenshot='';render();toast('Screenshot submitted for verification');
+    }catch(err){er.textContent=err.message}
+  }
+  if(e.target.id==='pf'){
+    const u=me();if(!u)return;
+    const nm=$('pname').value.trim(),ph=$('pphone').value.trim();
+    if(!nm||normPhone(ph).length<10){toast('Enter a name and a 10-digit number');return}
+    try{
+      const d=await api('/api/user/profile',{userId:u.id,name:nm,phone:ph,net:$('pnet').value});
+      state.user=d.user;close();render();toast('Profile saved');
+    }catch(err){toast(err.message)}
+  }
+  if(e.target.id==='wd'){
+    const u=me();if(!u)return;
+    const er=$('werr');er.textContent='';
+    try{
+      const d=await api('/api/user/withdraw',{userId:u.id,phone:$('wphone').value.trim(),amount:parseFloat($('wamt').value)});
+      state.user=d.user;render();toast('Withdrawal requested');
+    }catch(err){er.textContent=err.message}
+  }
+});
+
+syncServer();
+if(!location.hash)history.replaceState(null,'','#'+tab);
+}
+</script>
+</body>
+</html>
