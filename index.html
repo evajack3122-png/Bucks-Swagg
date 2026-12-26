@@ -203,7 +203,9 @@ async function api(path,body){
   return data;
 }
 
-async function syncServer(){
+async function syncServer(force=false){
+  if(!force&&document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;
+  if(!force&&!me()&&[...document.querySelectorAll('#view input')].some(i=>i.value))return;
   try{
     const uid=localStorage.getItem(UID_KEY)||'';
     const d=await api(uid?`/api/me?id=${encodeURIComponent(uid)}`:'/api/public');
@@ -220,7 +222,7 @@ async function syncServer(){
   }catch(e){}
 }
 setInterval(()=>{if(!document.hidden)syncServer()},5000);
-addEventListener('focus',syncServer);
+addEventListener('focus',()=>syncServer());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncServer()});
 
 const me=()=>state.user;

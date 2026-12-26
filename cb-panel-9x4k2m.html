@@ -83,6 +83,7 @@ const nice=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).t
 let pass=sessionStorage.getItem('bs_admin_pass')||'';
 let DB={config:{momoNumber:'',momoName:'',momoNetwork:'MTN MoMo',depositAmount:DEPOSIT_FEE,adminPass:'admin123',telegramUrl:'',socialUrl:'',supportUrl:''},users:[],deposits:[],withdrawals:[]};
 let tab='deposits';
+let cfgDirty=false;
 let tt;
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2300)};
 const sheet=html=>{$('sheetBody').innerHTML=html;$('sheet').classList.add('on')};
@@ -98,8 +99,9 @@ async function api(path,body){
   return d;
 }
 
-async function syncAdmin(){
+async function syncAdmin(force=false){
   if(!pass){render();return}
+  if(!force&&(cfgDirty||(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))))return;
   try{
     DB=await api('/api/admin/data');
     render();
@@ -108,7 +110,7 @@ async function syncAdmin(){
   }
 }
 setInterval(()=>{if(pass&&!document.hidden)syncAdmin()},5000);
-addEventListener('focus',syncAdmin);
+addEventListener('focus',()=>syncAdmin());
 
 function render(){
   $('lockBtn').style.display=pass?'inline-flex':'none';
@@ -228,15 +230,17 @@ document.addEventListener('click',async e=>{
 
   try{
     const ad=e.target.closest('[data-approve-dep]');
-    if(ad){await api('/api/admin/deposit/approve',{id:ad.dataset.approveDep});await syncAdmin();toast('Deposit approved & user activated');return}
+    if(ad){await api('/api/admin/deposit/approve',{id:ad.dataset.approveDep});await syncAdmin(true);toast('Deposit approved & user activated');return}
     const rd=e.target.closest('[data-reject-dep]');
-    if(rd){await api('/api/admin/deposit/reject',{id:rd.dataset.rejectDep});await syncAdmin();toast('Deposit rejected');return}
+    if(rd){await api('/api/admin/deposit/reject',{id:rd.dataset.rejectDep});await syncAdmin(true);toast('Deposit rejected');return}
     const cw=e.target.closest('[data-confirm-wd]');
-    if(cw){await api('/api/admin/withdraw/confirm',{id:cw.dataset.confirmWd});await syncAdmin();toast('Withdrawal confirmed');return}
+    if(cw){await api('/api/admin/withdraw/confirm',{id:cw.dataset.confirmWd});await syncAdmin(true);toast('Withdrawal confirmed');return}
     const rw=e.target.closest('[data-reject-wd]');
-    if(rw){await api('/api/admin/withdraw/reject',{id:rw.dataset.rejectWd});await syncAdmin();toast('Withdrawal rejected & refunded');return}
+    if(rw){await api('/api/admin/withdraw/reject',{id:rw.dataset.rejectWd});await syncAdmin(true);toast('Withdrawal rejected & refunded');return}
   }catch(err){toast(err.message)}
 });
+
+document.addEventListener('input',e=>{if(e.target.closest('#cfgForm'))cfgDirty=true});
 
 document.addEventListener('submit',async e=>{
   e.preventDefault();
@@ -246,7 +250,7 @@ document.addEventListener('submit',async e=>{
       const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pass:p})});
       const d=await r.json();
       if(!r.ok)throw new Error(d.error||'Incorrect passcode');
-      pass=p;sessionStorage.setItem('bs_admin_pass',p);await syncAdmin();
+      pass=p;sessionStorage.setItem('bs_admin_pass',p);await syncAdmin(true);
     }catch(err){$('aerr').textContent=err.message}
   }
   if(e.target.id==='cfgForm'){
@@ -263,12 +267,12 @@ document.addEventListener('submit',async e=>{
         adminPass:newPass
       });
       pass=newPass;sessionStorage.setItem('bs_admin_pass',newPass);
-      await syncAdmin();toast('Settings saved');
+      cfgDirty=false;await syncAdmin(true);toast('Settings saved');
     }catch(err){toast(err.message)}
   }
 });
 
-syncAdmin();
+syncAdmin(true);
 }
 </script>
 </body>
