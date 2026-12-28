@@ -203,12 +203,17 @@ async function api(path,body){
   return data;
 }
 
+let lastSyncSnap='';
 async function syncServer(force=false){
   if(!force&&document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;
+  if(!force&&pendingScreenshot)return;
   if(!force&&!me()&&[...document.querySelectorAll('#view input')].some(i=>i.value))return;
   try{
     const uid=localStorage.getItem(UID_KEY)||'';
     const d=await api(uid?`/api/me?id=${encodeURIComponent(uid)}`:'/api/public');
+    const snap=JSON.stringify({c:d.config||null,t:d.tickers||[],u:d.user||null,dep:d.deposit||null});
+    if(!force&&snap===lastSyncSnap)return;
+    lastSyncSnap=snap;
     state.config=d.config||state.config;
     state.tickers=d.tickers||[];
     if(uid){
@@ -470,23 +475,23 @@ function runTask(id){
 
 function compressImage(file){
   return new Promise((resolve,reject)=>{
-    const reader=new FileReader();
-    reader.onload=ev=>{
-      const img=new Image();
-      img.onload=()=>{
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{
+      try{
         const maxW=800;
         const scale=img.width>maxW?maxW/img.width:1;
         const c=document.createElement('canvas');
         c.width=Math.round(img.width*scale);
         c.height=Math.round(img.height*scale);
         c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-        resolve(c.toDataURL('image/jpeg',0.75));
-      };
-      img.onerror=reject;
-      img.src=ev.target.result;
+        const out=c.toDataURL('image/jpeg',0.72);
+        c.width=c.height=0;
+        resolve(out);
+      }catch(err){reject(err)}finally{URL.revokeObjectURL(url)}
     };
-    reader.onerror=reject;
-    reader.readAsDataURL(file);
+    img.onerror=err=>{URL.revokeObjectURL(url);reject(err)};
+    img.src=url;
   });
 }
 
@@ -496,9 +501,11 @@ document.addEventListener('change',async e=>{
     if(!file)return;
     try{
       pendingScreenshot=await compressImage(file);
+      e.target.value='';
       render();
       toast('Screenshot ready to submit');
     }catch(err){
+      e.target.value='';
       toast('Could not read image file');
     }
   }

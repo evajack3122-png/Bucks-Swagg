@@ -42,7 +42,11 @@ async function loadDB() {
         headers: { Authorization: `Bearer ${REDIS_TOKEN}` }
       });
       const data = await r.json();
-      if (data && data.result) return normalizeDB(JSON.parse(data.result));
+      if (data && data.result) {
+        let parsed = typeof data.result === 'string' ? JSON.parse(data.result) : data.result;
+        if (typeof parsed === 'string') parsed = JSON.parse(parsed);
+        return normalizeDB(parsed);
+      }
     } catch (e) {}
     return normalizeDB({});
   }
@@ -56,13 +60,13 @@ async function loadDB() {
 
 async function saveDB(DB) {
   if (REDIS_URL && REDIS_TOKEN) {
-    const r = await fetch(`${REDIS_URL}/set/${REDIS_KEY}`, {
+    const r = await fetch(REDIS_URL, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${REDIS_TOKEN}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify(JSON.stringify(DB))
+      body: JSON.stringify(['SET', REDIS_KEY, JSON.stringify(DB)])
     });
     if (!r.ok) throw new Error('Failed to save to Redis');
     return;

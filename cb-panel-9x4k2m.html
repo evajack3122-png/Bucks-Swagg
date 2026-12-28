@@ -99,14 +99,19 @@ async function api(path,body){
   return d;
 }
 
+let lastAdminSnap='';
 async function syncAdmin(force=false){
-  if(!pass){render();return}
+  if(!pass){lastAdminSnap='';render();return}
   if(!force&&(cfgDirty||(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))))return;
   try{
-    DB=await api('/api/admin/data');
+    const nextDB=await api('/api/admin/data');
+    const snap=JSON.stringify(nextDB);
+    if(!force&&snap===lastAdminSnap)return;
+    lastAdminSnap=snap;
+    DB=nextDB;
     render();
   }catch(err){
-    pass='';sessionStorage.removeItem('bs_admin_pass');render();
+    pass='';lastAdminSnap='';sessionStorage.removeItem('bs_admin_pass');render();
   }
 }
 setInterval(()=>{if(pass&&!document.hidden)syncAdmin()},5000);
